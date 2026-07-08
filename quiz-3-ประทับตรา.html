@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบ - หนังสือประทับตรา</title>
+</head>
+<body style="margin:0;background:#FAF6EC;">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Trirong:wght@400;600;800&family=Sarabun:wght@300;400;500;600;700&display=swap');
+
+:root{
+  --paper:#FAF6EC;
+  --paper-deep:#F1EAD8;
+  --line:#DCD0B0;
+  --ink:#1B2A4A;
+  --ink-soft:#3A4A6B;
+  --gold:#B8860B;
+  --gold-light:#D4AF37;
+  --seal:#A6192E;
+  --seal-dark:#7C1322;
+  --text:#2B2620;
+  --muted:#8A8062;
+  --ok:#2F6B4F;
+}
+
+*{box-sizing:border-box;}
+#quiz-root{
+  font-family:'Sarabun',sans-serif;
+  color:var(--text);
+  background:
+    linear-gradient(var(--paper) 0%, var(--paper) 100%);
+  min-height:100%;
+  padding:0;
+  position:relative;
+  overflow-x:hidden;
+}
+#quiz-root::before{
+  content:"";
+  position:absolute; inset:0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(184,134,11,0.05) 28px);
+  pointer-events:none;
+  z-index:0;
+}
+.qz-shell{
+  position:relative; z-index:1;
+  max-width:760px;
+  margin:0 auto;
+  padding:28px 20px 60px;
+}
+
+/* ---------- header / masthead ---------- */
+.qz-masthead{
+  text-align:center;
+  padding-bottom:18px;
+  margin-bottom:22px;
+  border-bottom:2px solid var(--ink);
+  position:relative;
+}
+.qz-emblem{
+  width:54px;height:54px;margin:0 auto 10px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 70%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(27,42,74,0.25);
+}
+.qz-emblem svg{width:28px;height:28px;fill:var(--paper);}
+.qz-masthead h1{
+  font-family:'Trirong',serif;
+  font-weight:800;
+  font-size:26px;
+  color:var(--ink);
+  margin:0 0 4px;
+  letter-spacing:.5px;
+}
+.qz-masthead p{
+  margin:0;
+  font-size:14px;
+  color:var(--muted);
+  letter-spacing:.5px;
+}
+
+/* ---------- cards ---------- */
+.qz-card{
+  background:var(--paper-deep);
+  border:1px solid var(--line);
+  border-radius:4px;
+  padding:26px;
+  box-shadow:0 1px 0 var(--line), 0 8px 24px rgba(27,42,74,0.06);
+}
+
+/* ---------- registration ---------- */
+.qz-field{margin-bottom:20px;}
+.qz-field label{
+  display:block;
+  font-size:13px;
+  color:var(--ink-soft);
+  font-weight:600;
+  margin-bottom:6px;
+  letter-spacing:.3px;
+}
+.qz-field input{
+  width:100%;
+  border:none;
+  border-bottom:2px dotted var(--gold);
+  background:transparent;
+  font-family:'Sarabun',sans-serif;
+  font-size:18px;
+  padding:6px 2px 10px;
+  color:var(--ink);
+  outline:none;
+}
+.qz-field input:focus{border-bottom-color:var(--seal);}
+
+.qz-btn{
+  appearance:none;
+  border:none;
+  cursor:pointer;
+  font-family:'Sarabun',sans-serif;
+  font-weight:600;
+  font-size:16px;
+  padding:13px 22px;
+  border-radius:3px;
+  background:var(--ink);
+  color:var(--paper);
+  transition:transform .12s ease, background .2s ease;
+  letter-spacing:.3px;
+}
+.qz-btn:hover{background:var(--ink-soft); transform:translateY(-1px);}
+.qz-btn:active{transform:translateY(0);}
+.qz-btn.gold{background:var(--gold);}
+.qz-btn.gold:hover{background:var(--gold-light);}
+.qz-btn.ghost{
+  background:transparent;
+  color:var(--ink-soft);
+  border:1px solid var(--line);
+}
+.qz-btn.ghost:hover{background:var(--paper);}
+.qz-btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
+
+.qz-row{display:flex; gap:12px; flex-wrap:wrap;}
+.qz-note{font-size:13px; color:var(--muted); margin-top:14px; line-height:1.6;}
+.qz-error{color:var(--seal); font-size:13px; margin-top:6px; min-height:16px;}
+
+.qz-teacher-link{
+  text-align:center; margin-top:22px;
+}
+.qz-teacher-link button{
+  background:none;border:none;color:var(--muted);font-size:13px;
+  text-decoration:underline;cursor:pointer;font-family:'Sarabun',sans-serif;
+}
+
+/* ---------- exam header (sticky) ---------- */
+.qz-examtop{
+  position:sticky; top:0; z-index:5;
+  background:var(--paper);
+  border-bottom:1px solid var(--line);
+  padding:10px 0 12px;
+  margin-bottom:18px;
+}
+.qz-examtop-inner{
+  display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.qz-student{font-size:13px; color:var(--ink-soft);}
+.qz-student b{color:var(--ink);}
+.qz-timer{
+  font-family:'Trirong',serif;
+  font-weight:600;
+  font-size:20px;
+  color:var(--ink);
+  background:var(--paper-deep);
+  border:1px solid var(--gold);
+  border-radius:20px;
+  padding:4px 16px;
+  min-width:88px;
+  text-align:center;
+}
+.qz-timer.low{color:var(--seal); border-color:var(--seal); animation:qzPulse 1s infinite;}
+@keyframes qzPulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+
+/* ---------- section label ---------- */
+.qz-section-label{
+  display:inline-block;
+  font-size:12px;
+  font-weight:700;
+  color:var(--paper);
+  background:var(--ink);
+  padding:4px 12px;
+  border-radius:2px;
+  letter-spacing:.5px;
+  margin-bottom:14px;
+}
+
+/* ---------- question ---------- */
+.qz-qnum{
+  font-family:'Trirong',serif;
+  font-weight:600;
+  font-size:15px;
+  color:var(--gold);
+  margin-bottom:6px;
+}
+.qz-qtext{
+  font-size:18px;
+  line-height:1.65;
+  color:var(--ink);
+  margin-bottom:20px;
+  font-weight:500;
+}
+.qz-options{display:flex; flex-direction:column; gap:10px;}
+.qz-option{
+  display:flex; align-items:flex-start; gap:12px;
+  border:1.5px solid var(--line);
+  background:var(--paper);
+  border-radius:4px;
+  padding:12px 14px;
+  cursor:pointer;
+  transition:border-color .15s ease, background .15s ease;
+}
+.qz-option:hover{border-color:var(--gold);}
+.qz-option.selected{
+  border-color:var(--seal);
+  background:#FBEFEF;
+}
+.qz-option-mark{
+  width:26px;height:26px;flex:0 0 26px;
+  border-radius:50%;
+  border:2px solid var(--ink-soft);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Trirong',serif;
+  font-weight:700;
+  font-size:13px;
+  color:var(--ink-soft);
+}
+.qz-option.selected .qz-option-mark{
+  border-color:var(--seal);
+  color:var(--seal);
+}
+.qz-option-mark .x{display:none; font-size:16px;}
+.qz-option.selected .qz-option-mark .letter{display:none;}
+.qz-option.selected .qz-option-mark .x{display:block; color:var(--seal);}
+.qz-option-text{font-size:16px; line-height:1.55; padding-top:2px;}
+
+.qz-navbtns{display:flex; justify-content:space-between; margin-top:22px; gap:10px;}
+
+/* ---------- answer sheet grid ---------- */
+.qz-sheet{
+  margin-top:26px;
+  border-top:1px dashed var(--line);
+  padding-top:18px;
+}
+.qz-sheet-title{
+  font-size:13px; color:var(--muted); margin-bottom:10px; letter-spacing:.3px;
+}
+.qz-grid{
+  display:grid;
+  grid-template-columns:repeat(10,1fr);
+  gap:6px;
+}
+@media (max-width:520px){.qz-grid{grid-template-columns:repeat(6,1fr);}}
+.qz-cell{
+  aspect-ratio:1;
+  border-radius:50%;
+  border:1.5px solid var(--line);
+  background:var(--paper);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px; font-weight:600; color:var(--muted);
+  cursor:pointer;
+}
+.qz-cell.answered{border-color:var(--gold); color:var(--ink); background:#FBF3DD;}
+.qz-cell.current{border-color:var(--seal); box-shadow:0 0 0 2px rgba(166,25,46,0.15);}
+
+/* ---------- results / seal ---------- */
+.qz-result{text-align:center; padding:10px 10px 6px;}
+.qz-seal-wrap{
+  display:flex; justify-content:center; margin:14px 0 22px;
+}
+.qz-seal{
+  width:150px;height:150px;
+  animation:qzStamp .45s cubic-bezier(.2,1.4,.4,1) both;
+}
+@keyframes qzStamp{
+  0%{transform:scale(2.4) rotate(-18deg); opacity:0;}
+  70%{transform:scale(.92) rotate(-8deg); opacity:1;}
+  100%{transform:scale(1) rotate(-8deg); opacity:1;}
+}
+.qz-score-big{
+  font-family:'Trirong',serif;
+  font-weight:800;
+  font-size:44px;
+  color:var(--ink);
+  margin:6px 0 2px;
+}
+.qz-score-sub{color:var(--muted); font-size:14px; margin-bottom:8px;}
+.qz-rankline{
+  font-size:15px; color:var(--ink-soft); margin-top:6px;
+}
+.qz-rankline b{color:var(--seal); font-size:18px;}
+
+/* ---------- leaderboard ---------- */
+.qz-board{margin-top:22px;}
+.qz-board-head{
+  display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;
+}
+.qz-board-head h3{
+  font-family:'Trirong',serif; font-size:18px; color:var(--ink); margin:0;
+}
+.qz-stat-row{display:flex; gap:18px; margin-bottom:14px; flex-wrap:wrap;}
+.qz-stat{
+  background:var(--paper); border:1px solid var(--line); border-radius:4px;
+  padding:10px 16px; text-align:center; min-width:90px;
+}
+.qz-stat b{display:block; font-family:'Trirong',serif; font-size:20px; color:var(--ink);}
+.qz-stat span{font-size:11px; color:var(--muted);}
+
+table.qz-table{width:100%; border-collapse:collapse; font-size:14px;}
+table.qz-table th{
+  text-align:left; font-size:12px; color:var(--muted); font-weight:600;
+  padding:6px 8px; border-bottom:1px solid var(--line);
+}
+table.qz-table td{
+  padding:9px 8px; border-bottom:1px solid var(--line); color:var(--text);
+}
+table.qz-table tr.top1 td{background:#FBF3DD;}
+table.qz-table tr.top1 .qz-rank{color:var(--gold); font-weight:800;}
+table.qz-table tr.me td{background:#FBEFEF;}
+.qz-rank{font-family:'Trirong',serif; font-weight:700; color:var(--ink-soft);}
+
+.qz-loading{text-align:center; color:var(--muted); padding:30px 0; font-size:14px;}
+</style>
+
+<div id="quiz-root">
+  <div class="qz-shell" id="qz-shell"></div>
+</div>
+
+<script>
+(function(){
+
+/* ============ CONFIG ============
+   *** ครูผู้สอนสามารถแก้ไขเฉลยตรงนี้ได้ ***
+   correct: 0=ก, 1=ข, 2=ค, 3=ง
+   หมายเหตุ: เฉลยต้นฉบับที่ได้รับมาระบุคำตอบ "ก" เกือบทุกข้อ (ยกเว้นข้อ 4) ซึ่งน่าจะเป็นความผิดพลาดในการคัดลอกเฉลย
+   กรุณาตรวจสอบและแก้ไขค่า correct ของแต่ละข้อด้านล่างให้ตรงกับเฉลยจริงก่อนเปิดให้นักเรียนทำข้อสอบ
+================================== */
+const TIME_LIMIT_SEC = 15*60; // 15 นาที (ชุดข้อสอบย่อย 10 ข้อ)
+
+/* ============ GOOGLE SHEETS BACKEND ============
+   วางลิงก์ Web App ที่ได้จากการ Deploy Google Apps Script (Code.gs) ตรงนี้
+   ตัวอย่าง: 'https://script.google.com/macros/s/AKfycbx.../exec'
+================================================== */
+const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxqPbQfDe2MPERkEm9_oQDeITMHVtrGz0pgj9L0LWz01UUd5vRHrvPuFqyUTalZc3Ig/exec';
+const EXAM_ID = 'sealed'; // ใช้แยกชีตคะแนนของแต่ละชุดข้อสอบใน Google Sheets
+
+async function sheetGet(params){
+  const url = SHEET_API_URL + '?' + new URLSearchParams(params).toString();
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('sheet GET failed');
+  return await res.json();
+}
+async function sheetPost(payload){
+  const res = await fetch(SHEET_API_URL, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'}, // เลี่ยง CORS preflight ของ Apps Script
+    body: JSON.stringify(payload)
+  });
+  if(!res.ok) throw new Error('sheet POST failed');
+  return await res.json();
+}
+
+const QUESTIONS = [
+{sec:3, q:"หนังสือประทับตรา ตามระเบียบสำนักนายกรัฐมนตรีว่าด้วยงานสารบรรณ หมายถึงหนังสือประเภทใด", opts:["หนังสือที่ใช้ประทับตราแทนการลงชื่อของหัวหน้าส่วนราชการระดับกรมขึ้นไป","หนังสือภายในที่ใช้ติดต่อเฉพาะในแผนกเดียวกันโดยหัวหน้างานเซ็นรับทราบ","หนังสือที่ส่งถึงพระมหากษัตริย์โดยต้องประทับตราครุฑทองคำ","หนังสือสัญญาระหว่างประเทศที่ต้องประทับตราลัญจกร"], correct:0},
+{sec:3, q:"หนังสือประทับตรา กำหนดให้จัดทำตามแบบที่เท่าใดในระเบียบงานสารบรรณ และใช้กระดาษชนิดใด", opts:["จัดทำตามแบบที่ 3 และใช้กระดาษตราครุฑ","จัดทำตามแบบที่ 1 และใช้กระดาษตราครุฑ","จัดทำตามแบบที่ 3 และใช้กระดาษธรรมดาไม่มีตรา","จัดทำตามแบบที่ 4 และใช้กระดาษบันทึกข้อความ"], correct:0},
+{sec:3, q:"ข้อใดต่อไปนี้คือกรณีที่ใช้หนังสือประทับตราได้ถูกต้องตามระเบียบ", opts:["การขอรายละเอียดเพิ่มเติม, การเตือนเรื่องที่ค้าง, หรือการส่งสำเนาหนังสือ/สิ่งของ","การสั่งลงโทษวินัยข้าราชการหรือการไล่ออก","การทำสัญญาซื้อจ้างระบบคอมพิวเตอร์มูลค่าสิบล้านบาท","การออกกฎกระทรวงหรือข้อบังคับใช้ร่วมกันทั่วประเทศ"], correct:0},
+{sec:3, q:"ลักษณะและการจัดวางรูปตราครุฑในหนังสือประทับตรา (แบบที่ 3) มีข้อกำหนดอย่างไร", opts:["ใช้ครุฑขนาดมาตรฐานสูง 3 ซม. วางอยู่กึ่งกลางหน้ากระดาษ และห่างจากขอบบน 1.5 ซม.","ใช้ครุฑขนาดเล็กสูง 1.5 ซม. วางอยู่มุมบนซ้าย","ใช้ครุฑขนาดใหญ่พิเศษสูง 5 ซม. วางทับข้อความเนื้อหา","ใช้ตราประทับรูปวงกลมแทนตราครุฑที่หัวกระดาษ"], correct:0},
+{sec:3, q:"โครงสร้างหัวข้อพิมพ์ฝั่งซ้ายของหนังสือประทับตรา มีความแตกต่างจากหนังสือภายนอกอย่างไรที่เห็นได้ชัดเจน", opts:["ขึ้นต้นด้วยคำว่า \"ถึง\" (ตัวปกติ 16) แทนการใช้คำว่า \"เรื่อง\" และ \"เรียน\"","ไม่มีคำว่า \"ที่\" (เลขที่หนังสือออก)","ต้องมีคำว่า \"กราบเรียน\" พิมพ์ตัวใหญ่เสมอ","มีหัวข้อ \"สิ่งที่ส่งมาด้วย\" เป็นภาคบังคับห้ามตัดออก"], correct:0},
+{sec:3, q:"ตราประจำยามหรือตราประทับของส่วนราชการที่ใช้ประทับแทนการลงชื่อตรงส่วนท้ายหนังสือ มีลักษณะรูปทรงและขนาดเส้นผ่านศูนย์กลางตามข้อใด", opts:["เป็นตรากลม มีเส้นผ่านศูนย์กลางวงนอก 4.5 ซม. และวงใน 3.5 ซม. มีชื่อส่วนราชการอยู่รอบวงกลม","เป็นตราสี่เหลี่ยมจัตุรัส ขนาด 3 ซม. คูณ 3 ซม.","เป็นตราวงรี ยาว 5 ซม.","เป็นรูปตราครุฑกางปีกขนาด 1.5 ซม. ล้อมด้วยเส้นลวด"], correct:0},
+{sec:3, q:"หมึกที่ใช้ในการประทับตราส่วนราชการแทนการลงชื่อในหนังสือประทับตรา ต้องใช้หมึกสีใดเท่านั้นตามที่ระเบียบสารบรรณกำหนด", opts:["หมึกสีแดง","หมึกสีน้ำเงิน","หมึกสีดำ","หมึกสีเขียว"], correct:0},
+{sec:3, q:"การพิมพ์ชื่อส่วนราชการที่ส่งหนังสือออกในหนังสือประทับตรา ต้องจัดวางไว้ที่ตำแหน่งใดของหน้ากระดาษ", opts:["พิมพ์ไว้ส่วนท้ายด้านล่างกึ่งกลางแนวตรา","พิมพ์ไว้มุมบนขวาสุดของหน้ากระดาษเสมือนหนังสือภายนอก","พิมพ์ต่อท้ายคำว่า \"ถึง\" ทันทีในบรรทัดเดียวกัน","ไม่ต้องพิมพ์ชื่อส่วนราชการผู้ส่งเนื่องจากมีตราประทับระบุไว้แล้ว"], correct:0},
+{sec:3, q:"หนังสือประทับตรา (แบบที่ 3) มีข้อกำหนดเกี่ยวกับ \"คำลงท้าย\" เหมือนหรือแตกต่างจากหนังสือภายนอกอย่างไร", opts:["ไม่มีคำลงท้าย (เช่น ไม่ต้องพิมพ์คำว่า ขอแสดงความนับถือ)","ต้องใช้คำลงท้ายว่า \"ขอแสดงความนับถือ\" เหมือนหนังสือภายนอกทุกประการ","ใช้คำลงท้ายว่า \"ด้วยความเคารพอย่างสูง\"","ให้ใช้คำลงท้ายแปรเปลี่ยนตามฐานะของตำแหน่งผู้รับหนังสือ"], correct:0},
+{sec:3, q:"การลงชื่อกำกับตราประทับ (Initials) ของเจ้าหน้าที่ข้าราชการผู้รับผิดชอบในหนังสือประทับตรา ต้องลงชื่อไว้ ณ ตำแหน่งใด", opts:["ลงชื่อย่อหรือลายมือชื่อกำกับไว้ในขอบวงตราประทับ","ลงชื่อเต็มตัวบรรจงไว้ด้านบนเหนือตัวครุฑ","ไม่ต้องมีการลงชื่อกำกับใดๆ ทั้งสิ้น ใช้เพียงตราประทับอย่างเดียวก็สมบูรณ์","ไปเซ็นชื่อกำกับไว้ที่มุมล่างซ้ายสุดของหน้ากระดาษ"], correct:0},
+];
+
+const SEC_LABEL = {1:"ตอนที่ 1 · หนังสือราชการภายนอก", 2:"ตอนที่ 2 · หนังสือราชการภายใน (บันทึกข้อความ)", 3:"ตอนที่ 3 · หนังสือประทับตรา"};
+const LETTERS = ["ก","ข","ค","ง"];
+
+function shuffleArray(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+/* สร้างชุดข้อสอบใหม่แบบสุ่ม (ทั้งลำดับข้อ และลำดับตัวเลือก ก ข ค ง) สำหรับผู้เข้าสอบแต่ละคน/แต่ละครั้ง */
+function buildSessionQuestions(){
+  const cloned = QUESTIONS.map(q=>{
+    const order = shuffleArray([0,1,2,3]);
+    const opts = order.map(i=>q.opts[i]);
+    const correct = order.indexOf(q.correct);
+    return {sec:q.sec, q:q.q, opts, correct};
+  });
+  return shuffleArray(cloned);
+}
+
+/* ============ STATE ============ */
+let state = {
+  screen:'register',       // register | quiz | result | teacher
+  studentId:'', studentName:'',
+  current:0,
+  answers:new Array(QUESTIONS.length).fill(-1),
+  sessionQuestions:[],
+  startTs:0,
+  timeLeft:TIME_LIMIT_SEC,
+  timerHandle:null,
+  myResult:null,
+  board:[], boardLoading:false,
+  confirming:false,
+};
+
+const root = document.getElementById('qz-shell');
+
+function sanitizeKey(s){
+  return String(s).trim().replace(/[\/\\'"\\s]+/g,'').slice(0,60);
+}
+
+function render(){
+  if(state.screen==='register') return renderRegister();
+  if(state.screen==='quiz') return renderQuiz();
+  if(state.screen==='result') return renderResult();
+  if(state.screen==='teacher') return renderTeacher();
+}
+
+/* ============ REGISTER SCREEN ============ */
+function renderRegister(){
+  root.innerHTML = `
+    <div class="qz-masthead">
+      <div class="qz-emblem"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7l-9-5z"/></svg></div>
+      <h1>แบบทดสอบวิชาพิมพ์ประยุกต์</h1>
+      <p>ตอนที่ 3 · การพิมพ์หนังสือประทับตรา (10 ข้อ)</p>
+    </div>
+    <div class="qz-card">
+      <div class="qz-field">
+        <label>รหัสประจำตัวนักเรียน</label>
+        <input id="qz-id" type="text" placeholder="เช่น 12345" autocomplete="off"/>
+      </div>
+      <div class="qz-field">
+        <label>ชื่อ - นามสกุล</label>
+        <input id="qz-name" type="text" placeholder="เช่น เด็กชายสมชาย ใจดี" autocomplete="off"/>
+      </div>
+      <div class="qz-error" id="qz-reg-err"></div>
+      ${SHEET_API_URL.includes('PASTE_YOUR') ? `<div class="qz-error" style="color:var(--seal);font-weight:600;">⚠️ ยังไม่ได้ตั้งค่า SHEET_API_URL — แก้ที่ต้นไฟล์ก่อนใช้งานจริง (ดูคอมเมนต์ GOOGLE SHEETS BACKEND)</div>` : ''}
+      <div class="qz-row">
+        <button class="qz-btn gold" id="qz-start-btn">เข้าสู่ห้องสอบ</button>
+      </div>
+      <p class="qz-note">ข้อสอบมีทั้งหมด ${QUESTIONS.length} ข้อ แบ่งเป็น 3 ตอน ใช้เวลาทำข้อสอบ ${Math.round(TIME_LIMIT_SEC/60)} นาที เมื่อส่งคำตอบแล้วจะไม่สามารถทำซ้ำได้ ผลคะแนนของทุกคนจะถูกจัดอันดับส่งให้ครูผู้สอนโดยอัตโนมัติ</p>
+    </div>
+    <div class="qz-teacher-link"><button id="qz-teacher-btn">สำหรับครูผู้สอน · ดูผลคะแนนแบบเรียลไทม์</button></div>
+  `;
+  document.getElementById('qz-start-btn').onclick = onStart;
+  document.getElementById('qz-teacher-btn').onclick = ()=>{ state.screen='teacher'; render(); loadBoard(); };
+  document.getElementById('qz-name').addEventListener('keydown', e=>{ if(e.key==='Enter') onStart(); });
+}
+
+async function onStart(){
+  const idRaw = document.getElementById('qz-id').value;
+  const nameRaw = document.getElementById('qz-name').value;
+  const errEl = document.getElementById('qz-reg-err');
+  const id = sanitizeKey(idRaw);
+  const name = nameRaw.trim();
+  if(!id || !name){
+    errEl.textContent = 'กรุณากรอกรหัสประจำตัวและชื่อ-นามสกุลให้ครบถ้วน';
+    return;
+  }
+  const btn = document.getElementById('qz-start-btn');
+  btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ...';
+  try{
+    const existing = await sheetGet({action:'get', id, exam: EXAM_ID});
+    if(existing && existing.found){
+      state.studentId = id; state.studentName = name;
+      state.myResult = existing.record;
+      state.screen = 'result';
+      render();
+      loadBoard();
+      return;
+    }
+  }catch(e){
+    errEl.textContent = 'เชื่อมต่อกับ Google Sheets ไม่ได้ ตรวจสอบ SHEET_API_URL หรืออินเทอร์เน็ต';
+    btn.disabled = false; btn.textContent = 'เข้าสู่ห้องสอบ';
+    return;
+  }
+  state.studentId = id;
+  state.studentName = name;
+  state.current = 0;
+  state.sessionQuestions = buildSessionQuestions();
+  state.answers = new Array(state.sessionQuestions.length).fill(-1);
+  state.startTs = Date.now();
+  state.timeLeft = TIME_LIMIT_SEC;
+  state.screen = 'quiz';
+  render();
+  startTimer();
+}
+
+/* ============ QUIZ SCREEN ============ */
+function startTimer(){
+  clearInterval(state.timerHandle);
+  state.timerHandle = setInterval(()=>{
+    state.timeLeft--;
+    updateTimerDisplay();
+    if(state.timeLeft<=0){
+      clearInterval(state.timerHandle);
+      submitQuiz(true);
+    }
+  },1000);
+}
+function fmtTime(s){
+  s = Math.max(0,s);
+  const m = Math.floor(s/60), sec = s%60;
+  return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+function updateTimerDisplay(){
+  const el = document.getElementById('qz-timer-val');
+  if(!el) return;
+  el.textContent = fmtTime(state.timeLeft);
+  el.parentElement.classList.toggle('low', state.timeLeft<=60);
+}
+
+function renderQuiz(){
+  const idx = state.current;
+  const SQ = state.sessionQuestions;
+  const question = SQ[idx];
+  const answered = state.answers.filter(a=>a>=0).length;
+
+  const examTop = `
+    <div class="qz-examtop">
+      <div class="qz-examtop-inner">
+        <div class="qz-student">ผู้เข้าสอบ: <b>${escapeHtml(state.studentName)}</b> · รหัส ${escapeHtml(state.studentId)}</div>
+        <div class="qz-timer"><span id="qz-timer-val">${fmtTime(state.timeLeft)}</span></div>
+      </div>
+    </div>`;
+
+  if(state.confirming){
+    root.innerHTML = examTop + renderConfirmPanel();
+    document.getElementById('qz-cancel-submit').onclick = ()=>{ state.confirming=false; renderQuiz(); };
+    document.getElementById('qz-confirm-submit').onclick = (e)=>{
+      e.target.disabled = true; e.target.textContent = 'กำลังส่ง...';
+      state.confirming=false; submitQuiz(false);
+    };
+    return;
+  }
+
+  root.innerHTML = examTop + `
+    <div class="qz-card">
+      <div class="qz-section-label">${SEC_LABEL[question.sec]}</div>
+      <div class="qz-qnum">ข้อ ${idx+1} / ${SQ.length}</div>
+      <div class="qz-qtext">${escapeHtml(question.q)}</div>
+      <div class="qz-options">
+        ${question.opts.map((opt,i)=>`
+          <div class="qz-option ${state.answers[idx]===i?'selected':''}" data-i="${i}">
+            <div class="qz-option-mark"><span class="letter">${LETTERS[i]}</span><span class="x">✕</span></div>
+            <div class="qz-option-text">${escapeHtml(opt)}</div>
+          </div>`).join('')}
+      </div>
+      <div class="qz-navbtns">
+        <button class="qz-btn ghost" id="qz-prev" ${idx===0?'disabled':''}>← ข้อก่อนหน้า</button>
+        ${idx===SQ.length-1
+          ? `<button class="qz-btn gold" id="qz-submit">ส่งคำตอบ (${answered}/${SQ.length})</button>`
+          : `<button class="qz-btn" id="qz-next">ข้อถัดไป →</button>`}
+      </div>
+      <div class="qz-sheet">
+        <div class="qz-sheet-title">กระดาษคำตอบ · ทำเครื่องหมาย ✕ แล้ว ${answered}/${SQ.length} ข้อ</div>
+        <div class="qz-grid">
+          ${SQ.map((_,i)=>`<div class="qz-cell ${state.answers[i]>=0?'answered':''} ${i===idx?'current':''}" data-jump="${i}">${i+1}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelectorAll('.qz-option').forEach(el=>{
+    el.onclick = ()=>{
+      state.answers[idx] = parseInt(el.dataset.i,10);
+      renderQuiz();
+    };
+  });
+  const prevBtn = document.getElementById('qz-prev');
+  if(prevBtn) prevBtn.onclick = ()=>{ state.current--; renderQuiz(); };
+  const nextBtn = document.getElementById('qz-next');
+  if(nextBtn) nextBtn.onclick = ()=>{ state.current++; renderQuiz(); };
+  const submitBtn = document.getElementById('qz-submit');
+  if(submitBtn) submitBtn.onclick = ()=> confirmSubmit();
+  root.querySelectorAll('[data-jump]').forEach(el=>{
+    el.onclick = ()=>{ state.current = parseInt(el.dataset.jump,10); renderQuiz(); };
+  });
+}
+
+function confirmSubmit(){
+  state.confirming = true;
+  renderQuiz();
+}
+
+function renderConfirmPanel(){
+  const unanswered = state.answers.filter(a=>a<0).length;
+  return `
+    <div class="qz-card">
+      <div class="qz-section-label" style="background:var(--seal);">ยืนยันการส่งคำตอบ</div>
+      <div class="qz-qtext" style="font-size:17px;">
+        ${unanswered>0
+          ? `คุณยังไม่ได้ตอบ <b style="color:var(--seal)">${unanswered}</b> ข้อ จากทั้งหมด ${QUESTIONS.length} ข้อ<br/>ต้องการส่งคำตอบเลยหรือไม่?`
+          : `คุณตอบครบทุกข้อแล้ว<br/>เมื่อส่งคำตอบแล้วจะไม่สามารถแก้ไขได้ ยืนยันส่งคำตอบหรือไม่?`}
+      </div>
+      <div class="qz-navbtns">
+        <button class="qz-btn ghost" id="qz-cancel-submit">← กลับไปทำต่อ</button>
+        <button class="qz-btn gold" id="qz-confirm-submit">ยืนยันส่งคำตอบ</button>
+      </div>
+    </div>
+  `;
+}
+
+async function submitQuiz(auto){
+  if(state.submitting) return;
+  state.submitting = true;
+  clearInterval(state.timerHandle);
+  let score = 0;
+  const SQ = state.sessionQuestions;
+  SQ.forEach((q,i)=>{ if(state.answers[i]===q.correct) score++; });
+  const durationSec = Math.round((Date.now()-state.startTs)/1000);
+  const record = {
+    id: state.studentId,
+    name: state.studentName,
+    score, total: SQ.length,
+    durationSec,
+    submittedAt: new Date().toISOString(),
+    auto: !!auto
+  };
+  state.myResult = record;
+  try{
+    const res = await sheetPost({action:'submit', exam: EXAM_ID, ...record});
+    if(res && res.record) state.myResult = res.record; // ใช้ค่าจริงจาก Sheet (กันกรณีเคยส่งไปแล้ว)
+  }catch(e){
+    console.error('save failed', e);
+  }
+  state.screen = 'result';
+  render();
+  loadBoard();
+}
+
+/* ============ RESULT SCREEN ============ */
+function renderResult(){
+  const r = state.myResult || {score:0,total:QUESTIONS.length,name:state.studentName,id:state.studentId};
+  root.innerHTML = `
+    <div class="qz-masthead">
+      <div class="qz-emblem"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7l-9-5z"/></svg></div>
+      <h1>แบบทดสอบวิชาพิมพ์ประยุกต์</h1>
+      <p>ผลการทดสอบของท่าน</p>
+    </div>
+    <div class="qz-card qz-result">
+      <div class="qz-seal-wrap">
+        <svg class="qz-seal" viewBox="0 0 150 150">
+          <circle cx="75" cy="75" r="70" fill="none" stroke="#A6192E" stroke-width="3"/>
+          <circle cx="75" cy="75" r="58" fill="none" stroke="#A6192E" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <text x="75" y="55" text-anchor="middle" fill="#A6192E" font-family="Trirong,serif" font-size="12" font-weight="700">ตรวจแล้ว</text>
+          <text x="75" y="90" text-anchor="middle" fill="#A6192E" font-family="Trirong,serif" font-size="30" font-weight="800">${r.score}/${r.total}</text>
+          <text x="75" y="112" text-anchor="middle" fill="#A6192E" font-family="Sarabun,sans-serif" font-size="10">คะแนนที่ได้</text>
+        </svg>
+      </div>
+      <div style="font-size:16px;color:var(--ink-soft);">${escapeHtml(r.name)} · รหัส ${escapeHtml(r.id)}</div>
+      <div class="qz-score-sub">ส่งคำตอบเมื่อ ${r.submittedAt? new Date(r.submittedAt).toLocaleString('th-TH'):''} ${r.durationSec? '· ใช้เวลา '+fmtTime(r.durationSec):''}</div>
+      <div id="qz-rankline" class="qz-rankline">กำลังจัดอันดับ...</div>
+    </div>
+    <div class="qz-card qz-board" style="margin-top:18px;" id="qz-board-area"></div>
+  `;
+}
+
+/* ============ TEACHER SCREEN ============ */
+function renderTeacher(){
+  root.innerHTML = `
+    <div class="qz-masthead">
+      <div class="qz-emblem"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v6c0 5 4 8.5 9 9 5-.5 9-4 9-9V7l-9-5z"/></svg></div>
+      <h1>กระดานคะแนน · ครูผู้สอน</h1>
+      <p>ผลคะแนนของนักเรียนทุกคนแบบเรียลไทม์</p>
+    </div>
+    <div class="qz-row" style="margin-bottom:14px;">
+      <button class="qz-btn ghost" id="qz-back-btn">← กลับหน้าลงทะเบียน</button>
+      <button class="qz-btn gold" id="qz-refresh-btn">รีเฟรชคะแนน</button>
+    </div>
+    <div class="qz-card qz-board" id="qz-board-area"></div>
+  `;
+  document.getElementById('qz-back-btn').onclick = ()=>{ state.screen='register'; render(); };
+  document.getElementById('qz-refresh-btn').onclick = ()=> loadBoard();
+}
+
+async function loadBoard(){
+  const area = document.getElementById('qz-board-area');
+  if(!area) return;
+  area.innerHTML = `<div class="qz-loading">กำลังโหลดคะแนน...</div>`;
+  try{
+    const res = await sheetGet({action:'list', exam: EXAM_ID});
+    const records = (res && res.records) || [];
+    records.sort((a,b)=> b.score-a.score || a.durationSec-b.durationSec || new Date(a.submittedAt)-new Date(b.submittedAt));
+    state.board = records;
+    renderBoard();
+  }catch(e){
+    area.innerHTML = `<div class="qz-loading">เชื่อมต่อ Google Sheets ไม่ได้ ตรวจสอบ SHEET_API_URL หรืออินเทอร์เน็ต</div>`;
+  }
+}
+
+function renderBoard(){
+  const area = document.getElementById('qz-board-area');
+  if(!area) return;
+  const records = state.board;
+  const total = records.length;
+  const avg = total? (records.reduce((s,r)=>s+r.score,0)/total).toFixed(1) : '-';
+  const max = total? Math.max(...records.map(r=>r.score)) : '-';
+
+  if(state.screen==='result'){
+    const myIdx = records.findIndex(r=>r.id===state.studentId);
+    const rankEl = document.getElementById('qz-rankline');
+    if(rankEl){
+      rankEl.innerHTML = myIdx>=0
+        ? `อันดับของคุณ: <b>${myIdx+1}</b> จากทั้งหมด ${total} คนที่ส่งคำตอบแล้ว`
+        : `กำลังประมวลผลอันดับ...`;
+    }
+  }
+
+  area.innerHTML = `
+    <div class="qz-board-head"><h3>อันดับคะแนน</h3></div>
+    <div class="qz-stat-row">
+      <div class="qz-stat"><b>${total}</b><span>ผู้เข้าสอบแล้ว</span></div>
+      <div class="qz-stat"><b>${avg}</b><span>คะแนนเฉลี่ย</span></div>
+      <div class="qz-stat"><b>${max}</b><span>คะแนนสูงสุด</span></div>
+    </div>
+    ${total===0 ? `<div class="qz-loading">ยังไม่มีนักเรียนส่งคำตอบ</div>` : `
+    <table class="qz-table">
+      <thead><tr><th>อันดับ</th><th>ชื่อ-สกุล</th><th>รหัส</th><th>คะแนน</th><th>เวลาที่ใช้</th><th>เวลาส่ง</th></tr></thead>
+      <tbody>
+        ${records.map((r,i)=>`
+          <tr class="${i===0?'top1':''} ${r.id===state.studentId?'me':''}">
+            <td class="qz-rank">${i+1}</td>
+            <td>${escapeHtml(r.name)}</td>
+            <td>${escapeHtml(r.id)}</td>
+            <td>${r.score}/${r.total}</td>
+            <td>${fmtTime(r.durationSec||0)}</td>
+            <td>${r.submittedAt? new Date(r.submittedAt).toLocaleTimeString('th-TH'):''}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`}
+  `;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+render();
+
+// auto-refresh leaderboard periodically when viewing result or teacher screens
+setInterval(()=>{
+  if(state.screen==='result' || state.screen==='teacher') loadBoard();
+}, 8000);
+
+})();
+</script>
+
+</body>
+</html>
